@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Läskompis Åk 1 — Läs & Lyssna på Svenska</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Lexend & Nunito for early-reader legibility and warm storybook feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-cream: #FDF8F0;
+      --paper-white: #FFFDF9;
+      --ink-navy: #1E293B;
+      --forest-green: #2E6F40;
+      --forest-light: #E6F2E9;
+      --sunshine-amber: #FDE047;
+      --sunshine-glow: rgba(253, 224, 71, 0.75);
+      --coral-warm: #F97316;
+    }
+
+    body {
+      font-family: 'Lexend', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink-navy);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .brand-font {
+      font-family: 'Nunito', sans-serif;
+    }
+
+    /* Storybook paper surface */
+    .story-paper {
+      background-color: var(--paper-white);
+      background-image: radial-gradient(#E8DFD1 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+      box-shadow: 0 12px 32px -8px rgba(45, 55, 72, 0.08), 0 2px 6px rgba(45, 55, 72, 0.04);
+    }
+
+    /* Interactive word styling */
+    .word-token {
+      display: inline-block;
+      padding: 0.12em 0.24em;
+      margin: 0.08em 0.06em;
+      border-radius: 0.45em;
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background-color 0.15s ease,
+                  box-shadow 0.15s ease,
+                  color 0.15s ease;
+      user-select: none;
+      position: relative;
+    }
+
+    .word-token:hover {
+      background-color: #FEF3C7;
+      transform: translateY(-2px);
+    }
+
+    .word-token:active {
+      transform: scale(0.97);
+    }
+
+    /* Active spoken word highlight */
+    .word-active {
+      background-color: var(--sunshine-amber) !important;
+      color: #111827 !important;
+      font-weight: 600;
+      transform: scale(1.08) translateY(-2px);
+      box-shadow: 0 4px 14px var(--sunshine-glow), 0 0 0 2.5px #F59E0B;
+      z-index: 10;
+    }
+
+    /* Current sentence subtle tint */
+    .sentence-block {
+      padding: 0.45rem 0.75rem;
+      border-radius: 1rem;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+      border: 2px solid transparent;
+    }
+
+    .sentence-active {
+      background-color: rgba(254, 249, 195, 0.55);
+      border-color: #FDE68A;
+    }
+
+    /* Sound-out helper highlights */
+    .sound-digraph {
+      color: #B45309;
+      background-color: #FEF3C7;
+      border-bottom: 2px dashed #D97706;
+      border-radius: 4px;
+      padding: 0 2px;
+    }
+
+    .sound-vowel {
+      color: #1D4ED8;
+      border-bottom: 2px dotted #60A5FA;
+    }
+
+    .syllable-dot {
+      color: #9CA3AF;
+      font-weight: 400;
+      margin: 0 1px;
+    }
+
+    /* Gentle floating animation for mascot/stars */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .float-slow {
+      animation: gentleFloat 3.5s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .pop-in {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Custom range slider */
+    input[type="range"] {
+      accent-color: #2E6F40;
+    }
+
+    /* Clean Print Stylesheet for printing stories at home */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .story-paper {
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+      .sentence-block {
+        background: transparent !important;
+        border: none !important;
+        padding: 0.35rem 0 !important;
+        page-break-inside: avoid;
+      }
+      .word-token {
+        background: transparent !important;
+        box-shadow: none !important;
+        transform: none !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 0.22em 0 0 !important;
+      }
+      .sound-digraph, .sound-vowel {
+        color: #000000 !important;
+        background: transparent !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-200">
+
+  <!-- Top Header -->
+  <header class="no-print bg-white/90 backdrop-blur-md border-b border-amber-200/80 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-100 border-2 border-emerald-600/20 flex items-center justify-center text-2xl shadow-sm float-slow" aria-hidden="true">
+          📖
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-emerald-900 tracking-tight leading-none">
+            Läskompis <span class="text-amber-600">Åk 1</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Tryck på ett ord för att lyssna • Läs i lugn takt
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Header Actions: Stars & Print -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-2xl shadow-sm" title="Dina lässtjärnor">
+          <span class="text-lg">⭐</span>
+          <span id="starCount" class="font-bold text-amber-800 text-sm sm:text-base">0</span>
+          <span class="text-xs text-amber-700 hidden sm:inline">stjärnor</span>
+        </div>
+
+        <button
+          id="btnPrint"
+          type="button"
+          class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-2xl transition cursor-pointer"
+          title="Skriv ut berättelsen på papper"
+        >
+          <span>🖨️</span>
+          <span>Skriv ut</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 sm:py-7 flex flex-col gap-5">
+
+    <!-- Story Selector Strip + Add Custom Story Button -->
+    <section class="no-print" aria-label="Välj berättelse">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-800/80">
+          Välj en saga att läsa:
+        </span>
+        <button
+          id="btnOpenCustomModal"
+          type="button"
+          class="text-xs sm:text-sm font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-100/80 hover:bg-emerald-200/80 px-3 py-1 rounded-xl transition flex items-center gap-1 cursor-pointer"
+        >
+          <span>✏️</span>
+          <span>Egen text</span>
+        </button>
+      </div>
+
+      <div id="storyTabs" class="flex flex-wrap gap-2 pb-1">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Main Control Panel (Playback, Speed, Echo Mode, Sound-out Helper) -->
+    <section class="no-print bg-white rounded-3xl p-4 sm:p-5 border border-amber-200/80 shadow-sm flex flex-col gap-4" aria-label="Läskontroller">
+      
+      <!-- Primary Transport Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <!-- Play / Pause -->
+          <button
+            id="btnPlayPause"
+            type="button"
+            class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-base sm:text-lg px-5 py-3 rounded-2xl shadow-md shadow-emerald-600/20 transition cursor-pointer"
+          >
+            <span id="playPauseIcon">▶️</span>
+            <span id="playPauseLabel">Läs upp</span>
+          </button>
+
+          <!-- Stop -->
+          <button
+            id="btnStop"
+            type="button"
+            class="flex items-center justify-center bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 border border-rose-200 font-bold px-3.5 py-3 rounded-2xl transition cursor-pointer"
+            title="Stoppa och börja om"
+            aria-label="Stoppa"
+          >
+            ⏹️
+          </button>
+
+          <!-- Previous / Next Sentence -->
+          <div class="flex items-center bg-slate-100 rounded-2xl p-1 border border-slate-200/70">
+            <button
+              id="btnPrevSentence"
+              type="button"
+              class="px-3 py-2 rounded-xl hover:bg-white active:scale-95 text-slate-700 font-bold text-sm transition cursor-pointer"
+              title="Föregående mening"
+              aria-label="Föregående mening"
+            >
+              ⏮️
+            </button>
+            <span id="sentenceCounter" class="px-2 text-xs font-bold text-slate-600 select-none">
+              1 / 6
+            </span>
+            <button
+              id="btnNextSentence"
+              type="button"
+              class="px-3 py-2 rounded-xl hover:bg-white active:scale-95 text-slate-700 font-bold text-sm transition cursor-pointer"
+              title="Nästa mening"
+              aria-label="Nästa mening"
+            >
+              ⏭️
+            </button>
+          </div>
+        </div>
+
+        <!-- Echo Reading Mode Toggle -->
+        <button
+          id="btnEchoMode"
+          type="button"
+          aria-pressed="false"
+          class="flex items-center gap-2 px-4 py-2.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-700 font-bold text-xs sm:text-sm transition cursor-pointer"
+          title="Läser en mening i taget och pausar så att barnet kan härma"
+        >
+          <span class="text-lg">🗣️</span>
+          <div class="text-left leading-tight">
+            <div>Ekoläsning</div>
+            <div id="echoStatusText" class="text-[11px] font-normal text-slate-500">Av — läser hela</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Secondary Controls: Reading Speed, Sound-Out Helper, Typography & Voice -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-3 border-t border-slate-100 items-center">
+        
+        <!-- Speed Presets (5 cols) -->
+        <div class="md:col-span-5 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-600">Läshastighet:</span>
+            <span id="speedBadge" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg">
+              Lugn (0.70x)
+            </span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+            <button
+              type="button"
+              data-rate="0.52"
+              class="speed-btn py-1.5 px-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-white/70 transition cursor-pointer"
+            >
+              🐢 Ljudning
+            </button>
+            <button
+              type="button"
+              data-rate="0.72"
+              class="speed-btn active bg-white text-emerald-800 shadow-sm py-1.5 px-2 rounded-xl text-xs font-bold transition cursor-pointer"
+            >
+              🚶 Lugn
+            </button>
+            <button
+              type="button"
+              data-rate="0.95"
+              class="speed-btn py-1.5 px-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-white/70 transition cursor-pointer"
+            >
+              🐇 Vanlig
+            </button>
+          </div>
+        </div>
+
+        <!-- Sound-out Helper & Font Size (4 cols) -->
+        <div class="md:col-span-4 flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <button
+            id="btnSoundHelper"
+            type="button"
+            aria-pressed="false"
+            class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-700 font-bold text-xs transition cursor-pointer"
+            title="Visar stavelser och markerar svåra svenska ljud (sk, sj, å, ä, ö)"
+          >
+            <span>🔍</span>
+            <span>Ljudningsstöd</span>
+          </button>
+
+          <!-- Text Size Stepper -->
+          <div class="flex items-center bg-slate-100 rounded-2xl p-1 border border-slate-200/70" title="Ändra textstorlek">
+            <button
+              id="btnFontSmaller"
+              type="button"
+              class="px-2.5 py-1.5 rounded-xl hover:bg-white text-slate-700 font-bold text-xs cursor-pointer"
+              aria-label="Mindre text"
+            >
+              A-
+            </button>
+            <button
+              id="btnFontLarger"
+              type="button"
+              class="px-2.5 py-1.5 rounded-xl hover:bg-white text-slate-700 font-bold text-sm cursor-pointer"
+              aria-label="Större text"
+            >
+              A+
+            </button>
+          </div>
+        </div>
+
+        <!-- Swedish Voice Selector (3 cols) -->
+        <div class="md:col-span-3 flex flex-col gap-1">
+          <label for="voiceSelect" class="text-xs font-bold text-slate-600 flex items-center justify-between">
+            <span>Svensk röst:</span>
+            <span id="voiceStatusDot" class="inline-block w-2 h-2 rounded-full bg-emerald-500" title="Svensk röst redo"></span>
+          </label>
+          <select
+            id="voiceSelect"
+            class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer"
+          >
+            <option value="">Laddar röster...</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Optional Voice Notice (shown if browser lacks sv-SE voice) -->
+      <div id="voiceWarning" class="hidden text-xs bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2 rounded-xl">
+        💡 <strong>Tips:</strong> Din webbläsare hittade ingen inbyggd svensk röst (<code>sv-SE</code>). Ljudet använder standardrösten, men ordmarkeringen fungerar ändå! Prova gärna Chrome, Edge eller Safari för svensk röst.
+      </div>
+    </section>
+
+    <!-- Echo Mode Interactive Prompt Banner (appears when waiting for child to repeat) -->
+    <div
+      id="echoPromptBanner"
+      class="no-print hidden pop-in bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-2 border-amber-400 rounded-3xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="flex items-center gap-3.5 text-center sm:text-left">
+        <div class="w-12 h-12 rounded-2xl bg-amber-400 text-white flex items-center justify-center text-2xl shrink-0 shadow-sm">
+          🎤
+        </div>
+        <div>
+          <h3 class="text-lg font-extrabold text-amber-950">Din tur att läsa meningen högt!</h3>
+          <p class="text-sm text-amber-900">
+            Peka på orden och läs samma mening. Tryck sedan på <strong>Nästa mening</strong> eller <strong>Lyssna igen</strong>.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btnEchoRepeat"
+          type="button"
+          class="bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 font-bold text-sm px-4 py-2.5 rounded-2xl shadow-sm transition cursor-pointer"
+        >
+          🔁 Lyssna igen
+        </button>
+        <button
+          id="btnEchoContinue"
+          type="button"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-5 py-2.5 rounded-2xl shadow-sm transition cursor-pointer"
+        >
+          Nästa mening ➡️
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Storybook Reading Card -->
+    <article class="story-paper rounded-3xl p-6 sm:p-10 border border-amber-200/90 relative overflow-hidden">
+      <!-- Print-only header -->
+      <div class="hidden print-only mb-4 pb-2 border-b border-gray-300 text-xs text-gray-500 flex justify-between">
+        <span>Läskompis Åk 1 — Läsövning</span>
+        <span>Namn: ______________________</span>
+      </div>
+
+      <!-- Story Header inside Paper -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-amber-100">
+        <div class="flex items-center gap-3">
+          <span id="storyEmoji" class="text-3xl sm:text-4xl" aria-hidden="true">☀️</span>
+          <div>
+            <h2 id="storyTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              Sol och is
+            </h2>
+            <p id="storyFocusTag" class="no-print text-xs sm:text-sm font-medium text-emerald-700 mt-0.5">
+              Fokus: Långa och korta vokaler (o, i, a, e)
+            </p>
+          </div>
+        </div>
+
+        <!-- Read Title Button -->
+        <button
+          id="btnReadTitle"
+          type="button"
+          class="no-print text-xs font-bold bg-amber-100/80 hover:bg-amber-200/80 text-amber-900 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+          title="Lyssna på rubriken"
+        >
+          <span>🔊</span>
+          <span>Läs rubrik</span>
+        </button>
+      </div>
+
+      <!-- Interactive Story Sentences Container -->
+      <div
+        id="storyContent"
+        class="space-y-3 sm:space-y-4 text-2xl sm:text-3xl leading-relaxed tracking-wide font-normal text-slate-800"
+      >
+        <!-- Sentences and clickable word spans injected here -->
+      </div>
+
+      <!-- Sound-out Tip Box (shows when Ljudningsstöd is ON or a tricky word is clicked) -->
+      <div
+        id="pronunciationTipBox"
+        class="no-print mt-7 bg-sky-50/90 border border-sky-200 rounded-2xl p-4 flex items-start gap-3 transition-all"
+      >
+        <span class="text-xl mt-0.5">💡</span>
+        <div class="text-sm text-sky-950">
+          <div class="font-bold" id="tipTitle">Uttalstips för berättelsen:</div>
+          <p id="tipText" class="mt-0.5 leading-relaxed text-sky-900">
+            Klicka på vilket ord som helst i texten för att höra hur det uttalas!
+          </p>
+        </div>
+      </div>
+
+      <!-- Mentor Discussion Questions (Great for both screen and printed sheet!) -->
+      <div class="mt-6 pt-5 border-t border-amber-100">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-emerald-800 mb-2 flex items-center gap-1.5">
+          <span>💬</span>
+          <span>Prata om texten tillsammans:</span>
+        </h3>
+        <ul id="storyQuestions" class="list-disc list-inside text-base sm:text-lg text-slate-700 space-y-1">
+          <!-- Questions injected here -->
+        </ul>
+      </div>
+    </article>
+
+    <!-- Story Completion Celebration Banner -->
+    <div
+      id="celebrationBanner"
+      class="no-print hidden pop-in bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="flex items-center gap-4 text-center sm:text-left">
+        <div class="text-4xl sm:text-5xl">🌟</div>
+        <div>
+          <h3 class="text-xl sm:text-2xl font-extrabold">Bra jobbat! Du läste hela sagan!</h3>
+          <p class="text-emerald-100 text-sm sm:text-base">
+            Du har samlat en ny lässtjärna. Vill du läsa den igen eller prova nästa saga?
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button
+          id="btnReadAgain"
+          type="button"
+          class="bg-white/20 hover:bg-white/30 text-white font-bold text-sm px-4 py-2.5 rounded-2xl transition cursor-pointer"
+        >
+          🔄 Läs igen
+        </button>
+        <button
+          id="btnNextStory"
+          type="button"
+          class="bg-amber-300 hover:bg-amber-400 text-slate-900 font-extrabold text-sm px-5 py-2.5 rounded-2xl shadow-sm transition cursor-pointer"
+        >
+          Nästa saga ➡️
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Custom Story Modal -->
+  <div
+    id="customModal"
+    class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="customModalTitle"
+  >
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-amber-200 pop-in">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="customModalTitle" class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+          <span>✏️</span>
+          <span>Skriv eller klistra in egen text</span>
+        </h2>
+        <button
+          id="btnCloseCustomModal"
+          type="button"
+          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer"
+          aria-label="Stäng"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="customStoryForm" class="space-y-4">
+        <div>
+          <label for="customTitleInput" class="block text-xs font-bold uppercase text-slate-600 mb-1">
+            Rubrik på berättelsen:
+          </label>
+          <input
+            id="customTitleInput"
+            type="text"
+            required
+            maxlength="60"
+            placeholder="T.ex. Min hund Bosse"
+            class="w-full rounded-2xl border border-slate-300 px-3.5 py-2.5 text-base focus:outline-none focus:border-emerald-600"
+          />
+        </div>
+
+        <div>
+          <label for="customBodyInput" class="block text-xs font-bold uppercase text-slate-600 mb-1">
+            Text (korta meningar med punkt, frågetecken eller utropstecken):
+          </label>
+          <textarea
+            id="customBodyInput"
+            rows="6"
+            required
+            placeholder="Bosse är en glad hund.&#10;Han tycker om att leka i snön.&#10;Voff, voff! säger Bosse."
+            class="w-full rounded-2xl border border-slate-300 px-3.5 py-2.5 text-base leading-relaxed focus:outline-none focus:border-emerald-600"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            id="btnCancelCustom"
+            class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"
+          >
+            Avbryt
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm cursor-pointer"
+          >
+            Starta läsning 📖
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. PRELOADED GRADE 1 SWEDISH STORIES
+      // =========================================================================
+      const STORIES = [
+        {
+          id: 'sol-och-is',
+          emoji: '☀️',
+          title: 'Sol och is',
+          focus: 'Fokus: Långa & korta vokaler (o, i, a, e)',
+          tip: 'Lyssna på det långa o-ljudet i "sol" (soool) och det ljusa i-ljudet i "is" (iiis) och "Mia".',
+          sentences: [
+            'Solen är uppe.',
+            'Mia ser en is.',
+            'Isen är kall.',
+            'Mia ler.',
+            '"En is till mig!" säger Mia.',
+            'Solen ler med.'
+          ],
+          questions: [
+            'Vad tycker Mia om?',
+            'Varför tror du att solen ler?'
+          ]
+        },
+        {
+          id: 'katten-pa-mattan',
+          emoji: '🐱',
+          title: 'Katten på mattan',
+          focus: 'Fokus: Korta ord & dubbelteckning (tt, ll)',
+          tip: 'Öva på å-ljudet i "på" och ljuda ihop "snäll" (s-n-ä-l-l) och "fort" (f-o-r-t) bokstav för bokstav.',
+          sentences: [
+            'En katt sitter på mattan.',
+            'Katten heter Sam.',
+            'Sam är liten och snäll.',
+            'Han ser en mus.',
+            'Musen springer fort.',
+            'Sam säger: "Mjau!"'
+          ],
+          questions: [
+            'Vad heter katten?',
+            'Vad gör musen när den ser Sam?'
+          ]
+        },
+        {
+          id: 'en-fin-dag-i-skogen',
+          emoji: '🌲',
+          title: 'En fin dag i skogen',
+          focus: 'Fokus: Å, Ä, Ö samt sk- och sj-ljud',
+          tip: 'Lyssna noga på sk-ljudet i "skogen" och sj-ljudet i "sjunger", samt vokalerna i "går", "rött" och "högt".',
+          sentences: [
+            'Det är en fin dag.',
+            'Leo går i skogen.',
+            'Han ser ett bär.',
+            'Bäret är rött.',
+            'En fågel sjunger högt.',
+            'Leo är glad.'
+          ],
+          questions: [
+            'Vad hittar Leo i skogen?',
+            'Hur låter fågeln?'
+          ]
+        },
+        {
+          id: 'pelle-och-bollen',
+          emoji: '⚽',
+          title: 'Pelle och bollen',
+          focus: 'Fokus: Mjuka konsonanter & korta meningar',
+          tip: 'Håll koll på dubbel-l i "bollen" och "rullar", så att vokalen före blir kort och snärtig.',
+          sentences: [
+            'Pelle har en röd boll.',
+            'Han sparkar bollen hårt.',
+            'Bollen rullar ner i en grop.',
+            'En liten hund tar bollen.',
+            'Hunden springer till Pelle.',
+            '"Tack snälla vovven!" skrattar Pelle.'
+          ],
+          questions: [
+            'Vilken färg har Pelles boll?',
+            'Vem hjälper Pelle att hämta bollen?'
+          ]
+        },
+        {
+          id: 'glass-i-solen',
+          emoji: '🍦',
+          title: 'Glass i solen',
+          focus: 'Fokus: Flyt i läsningen & vardagsord',
+          tip: 'Träna på att läsa hela meningen med glad röst när Ella och Omar äter glass!',
+          sentences: [
+            'Ella och Omar går till parken.',
+            'De köper var sin god glass.',
+            'Ellas glass smakar jordgubb.',
+            'Omars glass smakar choklad.',
+            'De sätter sig på en varm bänk.',
+            'Glassen är kall och jättegod.'
+          ],
+          questions: [
+            'Vilken smak har Ellas glass?',
+            'Vilken glass tycker du bäst om?'
+          ]
+        },
+        {
+          id: 'en-rod-cykel',
+          emoji: '🚲',
+          title: 'En röd cykel',
+          focus: 'Fokus: Mjukt c före y, k-ljud & korta verb',
+          tip: 'C:et i "cykel" och "cyklar" låter som ett s (sykel, syklar), medan k:et i mitten låter som ett vanligt k.',
+          sentences: [
+            'Maja har en röd cykel.',
+            'Hon cyklar på en fin väg.',
+            'En liten hund springer bredvid.',
+            'Maja stannar och klappar hunden.',
+            'Hunden viftar på svansen.'
+          ],
+          questions: [
+            'Vilken färg har Majas cykel?',
+            'Vad gör hunden när Maja klappar den?'
+          ]
+        },
+        {
+          id: 'regn-och-stovlar',
+          emoji: '🥾',
+          title: 'Regn och stövlar',
+          focus: 'Fokus: gn-ljud, ö & konsonantgrupper (st-, skr-)',
+          tip: 'I ordet "regnar" låter gn som ng-n (reng-nar). Öva också på det rundade ö-ljudet i "stövlar" och "pöl".',
+          sentences: [
+            'Det regnar ute i dag.',
+            'Saga tar på sig gula stövlar.',
+            'Hon hoppar i en stor pöl.',
+            'Plask säger vattnet!',
+            'Saga skrattar högt.'
+          ],
+          questions: [
+            'Vilken färg har Sagas stövlar?',
+            'Vad händer när Saga hoppar i pölen?'
+          ]
+        },
+        {
+          id: 'baka-en-kaka',
+          emoji: '🧁',
+          title: 'Baka en kaka',
+          focus: 'Fokus: Dubbelteckning (ll, ck, tt) & å/ä',
+          tip: 'Korta vokaler kommer före två konsonanter som i "häller", "socker" och "gott". Långt å hörs i "skål" (skååål).',
+          sentences: [
+            'Omar och mamma bakar en kaka.',
+            'De häller mjöl och socker i en skål.',
+            'Kakan luktar gott i ugnen.',
+            'Snart får de äta en varm bit.'
+          ],
+          questions: [
+            'Vad häller Omar och mamma i skålen?',
+            'Hur luktar kakan i ugnen?'
+          ]
+        },
+        {
+          id: 'fisken-i-sjon',
+          emoji: '🐟',
+          title: 'Fisken i sjön',
+          focus: 'Fokus: sj-ljud, korta vokaler & naturord',
+          tip: 'Öva på sje-ljudet i "sjön" och det mjuka g:et i "lugnt" (lungt). Håll y-ljudet kort och tydligt i "tyst".',
+          sentences: [
+            'Vid sjön sitter Alvar på en sten.',
+            'Vattnet är lugnt och klart.',
+            'En liten fisk simmar förbi.',
+            'Fisken blänker som silver.',
+            'Alvar vinkar tyst till fisken.'
+          ],
+          questions: [
+            'Var sitter Alvar?',
+            'Vad gör Alvar när han ser fisken?'
+          ]
+        },
+        {
+          id: 'natt-i-sangen',
+          emoji: '🌙',
+          title: 'Natt i sängen',
+          focus: 'Fokus: ng-ljud & lugn läsrytm',
+          tip: 'Bokstäverna n och g smälter ihop till ett enda ng-ljud i "sängen" och "fönstret" har tre konsonanter i rad.',
+          sentences: [
+            'Månen lyser in genom fönstret.',
+            'Ella ligger under sitt mjuka täcke.',
+            'Hennes nalle sover bredvid henne.',
+            'Allt är tyst i rummet.',
+            'God natt, viskar Ella.'
+          ],
+          questions: [
+            'Vem sover bredvid Ella?',
+            'Vad viskar Ella innan hon somnar?'
+          ]
+        }
+      ];
+
+      // Pronunciation dictionary for tricky Swedish words in grade 1
+      const WORD_HINTS = {
+        'solen': 'Långt o-ljud i början: soo-len.',
+        'is': 'Långt, ljust i-ljud: iiis.',
+        'säger': 'Uttalas ofta "säjer" i naturligt svenskt tal.',
+        'på': 'Runt å-ljud med rundade läppar.',
+        'snäll': 'Kort ä-ljud före dubbel-l (ll): s-n-ä-l-l.',
+        'fort': 'Kort o-ljud (låter som å): f-o-r-t.',
+        'skogen': 'Mjukt sje-ljud i början: skoo-gen.',
+        'sjunger': 'Sje-ljud i början (sj) och ng-ljud i mitten: sjung-er.',
+        'bär': 'Öppet ä-ljud före r: bääär.',
+        'rött': 'Kort ö-ljud före dubbel-t (tt).',
+        'högt': 'G:et låter nästan som ett k före t: hökt.',
+        'fågel': 'Långt å-ljud: fååå-gel.',
+        'jordgubb': 'R och d smälter ihop till ett tjockt d-ljud: jord-gubb.',
+        'choklad': 'Sje-ljud i början och långt a på slutet: sjok-laaad.',
+        'cykel': 'C före y låter som s: sy-kel.',
+        'cyklar': 'C före y låter som s: syk-lar.',
+        'väg': 'Långt ä-ljud: väääg.',
+        'bredvid': 'D:et i mitten hörs knappt i vardagligt tal: bre-vid.',
+        'regnar': 'Gn låter som ng-n: reng-nar.',
+        'stövlar': 'Långt ö-ljud: stöööv-lar.',
+        'pöl': 'Långt ö-ljud med rundade läppar: pöööl.',
+        'häller': 'Kort ä-ljud före dubbel-l (ll).',
+        'socker': 'Kort o-ljud (som å) före ck: sock-er.',
+        'skål': 'Långt å-ljud: skååål.',
+        'ugnen': 'Gn låter som ng-n: ung-nen.',
+        'sjön': 'Sje-ljud i början och långt ö: sjööön.',
+        'lugnt': 'Gn låter som ng: lungt.',
+        'blänker': 'Kort ä-ljud före nk: blänk-er.',
+        'tyst': 'Kort, spetsigt y-ljud: t-y-s-t.',
+        'månen': 'Långt å-ljud: mååå-nen.',
+        'fönstret': 'Kort ö-ljud följt av n-s-t-r: föns-tret.',
+        'sängen': 'Ng-ljud i mitten: säng-en.',
+        'täcke': 'Kort ä-ljud före ck: täck-e.'
+      };
+
+      // =========================================================================
+      // 2. STATE MANAGEMENT
+      // =========================================================================
+      const state = {
+        stories: [...STORIES],
+        currentStoryIndex: 0,
+        currentSentenceIndex: 0,
+        currentWordIndex: -1,
+        isPlaying: false,
+        echoMode: false,
+        waitingForEcho: false,
+        speechRate: 0.72,
+        soundHelper: false,
+        fontSizeLevel: 1, // 0: normal, 1: large, 2: extra large
+        stars: 0,
+        voices: [],
+        selectedVoiceURI: '',
+        fallbackTimer: null,
+        boundaryFired: false
+      };
+
+      // Load saved stars from localStorage safely
+      try {
+        const savedStars = localStorage.getItem('laskompis_stars');
+        if (savedStars) state.stars = parseInt(savedStars, 10) || 0;
+      } catch (e) {
+        // Ignore storage errors in sandboxed iframes
+      }
+
+      // =========================================================================
+      // 3. DOM REFERENCES
+      // =========================================================================
+      const el = {
+        starCount: document.getElementById('starCount'),
+        storyTabs: document.getElementById('storyTabs'),
+        btnPlayPause: document.getElementById('btnPlayPause'),
+        playPauseIcon: document.getElementById('playPauseIcon'),
+        playPauseLabel: document.getElementById('playPauseLabel'),
+        btnStop: document.getElementById('btnStop'),
+        btnPrevSentence: document.getElementById('btnPrevSentence'),
+        btnNextSentence: document.getElementById('btnNextSentence'),
+        sentenceCounter: document.getElementById('sentenceCounter'),
+        btnEchoMode: document.getElementById('btnEchoMode'),
+        echoStatusText: document.getElementById('echoStatusText'),
+        echoPromptBanner: document.getElementById('echoPromptBanner'),
+        btnEchoRepeat: document.getElementById('btnEchoRepeat'),
+        btnEchoContinue: document.getElementById('btnEchoContinue'),
+        speedBtns: document.querySelectorAll('.speed-btn'),
+        speedBadge: document.getElementById('speedBadge'),
+        btnSoundHelper: document.getElementById('btnSoundHelper'),
+        btnFontSmaller: document.getElementById('btnFontSmaller'),
+        btnFontLarger: document.getElementById('btnFontLarger'),
+        voiceSelect: document.getElementById('voiceSelect'),
+        voiceStatusDot: document.getElementById('voiceStatusDot'),
+        voiceWarning: document.getElementById('voiceWarning'),
+        storyEmoji: document.getElementById('storyEmoji'),
+        storyTitle: document.getElementById('storyTitle'),
+        storyFocusTag: document.getElementById('storyFocusTag'),
+        btnReadTitle: document.getElementById('btnReadTitle'),
+        storyContent: document.getElementById('storyContent'),
+        tipTitle: document.getElementById('tipTitle'),
+        tipText: document.getElementById('tipText'),
+        storyQuestions: document.getElementById('storyQuestions'),
+        celebrationBanner: document.getElementById('celebrationBanner'),
+        btnReadAgain: document.getElementById('btnReadAgain'),
+        btnNextStory: document.getElementById('btnNextStory'),
+        btnPrint: document.getElementById('btnPrint'),
+        btnOpenCustomModal: document.getElementById('btnOpenCustomModal'),
+        customModal: document.getElementById('customModal'),
+        btnCloseCustomModal: document.getElementById('btnCloseCustomModal'),
+        btnCancelCustom: document.getElementById('btnCancelCustom'),
+        customStoryForm: document.getElementById('customStoryForm'),
+        customTitleInput: document.getElementById('customTitleInput'),
+        customBodyInput: document.getElementById('customBodyInput')
+      };
+
+      // =========================================================================
+      // 4. SPEECH SYNTHESIS & SWEDISH VOICE SELECTION
+      // =========================================================================
+      const synth = window.speechSynthesis;
+
+      function populateVoices() {
+        if (!synth) return;
+        const allVoices = synth.getVoices();
+        if (!allVoices.length) return;
+
+        // Prioritize Swedish voices (sv-SE, sv)
+        const swedishVoices = allVoices.filter(v =>
+          v.lang && v.lang.toLowerCase().startsWith('sv')
+        );
+        const otherVoices = allVoices.filter(v =>
+          !v.lang || !v.lang.toLowerCase().startsWith('sv')
+        );
+
+        state.voices = [...swedishVoices, ...otherVoices];
+        el.voiceSelect.innerHTML = '';
+
+        if (swedishVoices.length > 0) {
+          el.voiceWarning.classList.add('hidden');
+          el.voiceStatusDot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500';
+          const groupSv = document.createElement('optgroup');
+          groupSv.label = 'Svenska röster (Rekommenderas)';
+          swedishVoices.forEach(voice => {
+            const opt = document.createElement('option');
+            opt.value = voice.voiceURI;
+            opt.textContent = `${voice.name} (${voice.lang})`;
+            groupSv.appendChild(opt);
+          });
+          el.voiceSelect.appendChild(groupSv);
+        } else {
+          el.voiceWarning.classList.remove('hidden');
+          el.voiceStatusDot.className = 'inline-block w-2 h-2 rounded-full bg-amber-500';
+        }
+
+        if (otherVoices.length > 0) {
+          const groupOther = document.createElement('optgroup');
+          groupOther.label = 'Övriga röster';
+          otherVoices.slice(0, 15).forEach(voice => {
+            const opt = document.createElement('option');
+            opt.value = voice.voiceURI;
+            opt.textContent = `${voice.name} (${voice.lang})`;
+            groupOther.appendChild(opt);
+          });
+          el.voiceSelect.appendChild(groupOther);
+        }
+
+        // Select best Swedish voice by default
+        if (!state.selectedVoiceURI && swedishVoices.length > 0) {
+          // Prefer natural/enhanced voices if available (e.g., Alva, Klara, Sofie, Oskar)
+          const preferred = swedishVoices.find(v =>
+            /alva|klara|sofie|oskar|maja|natural|google/i.test(v.name)
+          ) || swedishVoices[0];
+          state.selectedVoiceURI = preferred.voiceURI;
+        }
+        if (state.selectedVoiceURI) {
+          el.voiceSelect.value = state.selectedVoiceURI;
+        }
+      }
+
+      if (synth) {
+        populateVoices();
+        if (typeof synth.onvoiceschanged !== 'undefined') {
+          synth.onvoiceschanged = populateVoices;
+        }
+      }
+
+      function getActiveVoice() {
+        if (!state.voices.length) return null;
+        return state.voices.find(v => v.voiceURI === state.selectedVoiceURI) || state.voices[0];
+      }
+
+      // =========================================================================
+      // 5. TEXT TOKENIZATION & SOUND-OUT VISUAL HELPER
+      // =========================================================================
+      function tokenizeSentence(sentence) {
+        // Split by spaces while keeping punctuation attached to the word for natural display
+        const rawTokens = sentence.trim().split(/\s+/);
+        let charCursor = 0;
+        return rawTokens.map((token, idx) => {
+          const start = sentence.indexOf(token, charCursor);
+          charCursor = start + token.length;
+          // Clean word for dictionary lookup & individual pronunciation
+          const clean = token.replace(/^["'“”„(]+|["'“”.,!?;:)]+$/g, '');
+          return {
+            index: idx,
+            raw: token,
+            clean: clean,
+            startChar: start,
+            endChar: start + token.length
+          };
+        });
+      }
+
+      // Gentle Swedish syllable & sound cluster formatter for "Ljudningsstöd"
+      function formatWordWithSoundHelper(rawWord) {
+        if (!state.soundHelper) {
+          return escapeHtml(rawWord);
+        }
+
+        // Highlight Swedish special clusters: sk, sj, tj, sch, ng, ck, and å/ä/ö
+        let safe = escapeHtml(rawWord);
+
+        // Insert subtle syllable dot between vowel-consonant-vowel patterns in longer words (5+ letters)
+        const plainLetters = rawWord.replace(/[^a-zA-ZåäöÅÄÖ]/g, '');
+        if (plainLetters.length >= 5) {
+          safe = safe.replace(
+            /([aeiouyåäöAEIOUYÅÄÖ])([bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ])([aeiouyåäöAEIOUYÅÄÖ])/g,
+            '$1<span class="syllable-dot">·</span>$2$3'
+          );
+        }
+
+        // Highlight tricky digraphs (sk, sj, tj, ng, ck)
+        safe = safe.replace(
+          /(sk|sj|tj|ng|ck)/gi,
+          '<span class="sound-digraph">$1</span>'
+        );
+
+        // Highlight å, ä, ö
+        safe = safe.replace(
+          /([åäöÅÄÖ])/g,
+          '<span class="sound-vowel">$1</span>'
+        );
+
+        return safe;
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================================
+      // 6. RENDERING FUNCTIONS
+      // =========================================================================
+      function renderStoryTabs() {
+        el.storyTabs.innerHTML = '';
+        state.stories.forEach((story, idx) => {
+          const isActive = idx === state.currentStoryIndex;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isActive
+            ? 'shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition cursor-pointer'
+            : 'shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-amber-50 text-slate-700 border border-amber-200/80 font-bold text-sm transition cursor-pointer';
+          btn.innerHTML = `<span>${story.emoji}</span><span>${escapeHtml(story.title)}</span>`;
+          btn.addEventListener('click', () => selectStory(idx));
+          el.storyTabs.appendChild(btn);
+        });
+      }
+
+      function renderCurrentStory() {
+        const story = state.stories[state.currentStoryIndex];
+        el.storyEmoji.textContent = story.emoji;
+        el.storyTitle.textContent = story.title;
+        el.storyFocusTag.textContent = story.focus;
+        el.tipTitle.textContent = `Uttalstips för "${story.title}":`;
+        el.tipText.textContent = story.tip;
+        el.starCount.textContent = state.stars;
+
+        // Render sentences & clickable word tokens
+        el.storyContent.innerHTML = '';
+        story.sentences.forEach((sentence, sIdx) => {
+          const p = document.createElement('p');
+          p.className = 'sentence-block';
+          p.dataset.sentenceIndex = sIdx;
+
+          const tokens = tokenizeSentence(sentence);
+          tokens.forEach((tok) => {
+            const span = document.createElement('span');
+            span.className = 'word-token';
+            span.dataset.sentenceIndex = sIdx;
+            span.dataset.wordIndex = tok.index;
+            span.innerHTML = formatWordWithSoundHelper(tok.raw);
+            span.title = `Klicka för att höra "${tok.clean || tok.raw}"`;
+
+            span.addEventListener('click', (e) => {
+              e.stopPropagation();
+              handleSingleWordClick(sIdx, tok);
+            });
+
+            p.appendChild(span);
+          });
+
+          el.storyContent.appendChild(p);
+        });
+
+        // Render comprehension questions
+        el.storyQuestions.innerHTML = '';
+        story.questions.forEach((q) => {
+          const li = document.createElement('li');
+          li.textContent = q;
+          el.storyQuestions.appendChild(li);
+        });
+
+        updateHighlightUI();
+        updateFontSizeUI();
+      }
+
+      function updateHighlightUI() {
+        const story = state.stories[state.currentStoryIndex];
+        el.sentenceCounter.textContent = `${state.currentSentenceIndex + 1} / ${story.sentences.length}`;
+
+        // Highlight active sentence block
+        const sentenceEls = el.storyContent.querySelectorAll('.sentence-block');
+        sentenceEls.forEach((sEl, idx) => {
+          if (idx === state.currentSentenceIndex && (state.isPlaying || state.waitingForEcho)) {
+            sEl.classList.add('sentence-active');
+          } else {
+            sEl.classList.remove('sentence-active');
+          }
+        });
+
+        // Highlight active word token
+        const wordEls = el.storyContent.querySelectorAll('.word-token');
+        wordEls.forEach((wEl) => {
+          const sIdx = parseInt(wEl.dataset.sentenceIndex, 10);
+          const wIdx = parseInt(wEl.dataset.wordIndex, 10);
+          if (sIdx === state.currentSentenceIndex && wIdx === state.currentWordIndex) {
+            wEl.classList.add('word-active');
+          } else {
+            wEl.classList.remove('word-active');
+          }
+        });
+
+        // Play/Pause button state
+        if (state.isPlaying) {
+          el.playPauseIcon.textContent = '⏸️';
+          el.playPauseLabel.textContent = 'Pausa';
+          el.btnPlayPause.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+          el.btnPlayPause.classList.add('bg-amber-500', 'hover:bg-amber-600');
+        } else {
+          el.playPauseIcon.textContent = '▶️';
+          el.playPauseLabel.textContent = state.waitingForEcho ? 'Fortsätt' : 'Läs upp';
+          el.btnPlayPause.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+          el.btnPlayPause.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+        }
+      }
+
+      function updateFontSizeUI() {
+        el.storyContent.classList.remove('text-xl', 'sm:text-2xl', 'text-2xl', 'sm:text-3xl', 'text-3xl', 'sm:text-4xl');
+        if (state.fontSizeLevel === 0) {
+          el.storyContent.classList.add('text-xl', 'sm:text-2xl');
+        } else if (state.fontSizeLevel === 1) {
+          el.storyContent.classList.add('text-2xl', 'sm:text-3xl');
+        } else {
+          el.storyContent.classList.add('text-3xl', 'sm:text-4xl');
+        }
+      }
+
+      // =========================================================================
+      // 7. SYNCHRONIZED READING ENGINE (ONBOUNDARY + SMART FALLBACK TIMER)
+      // =========================================================================
+      function clearFallbackTimer() {
+        if (state.fallbackTimer) {
+          clearInterval(state.fallbackTimer);
+          state.fallbackTimer = null;
+        }
+      }
+
+      function stopSpeech(resetPosition = false) {
+        clearFallbackTimer();
+        if (synth) {
+          synth.cancel();
+        }
+        state.isPlaying = false;
+        state.waitingForEcho = false;
+        el.echoPromptBanner.classList.add('hidden');
+
+        if (resetPosition) {
+          state.currentSentenceIndex = 0;
+          state.currentWordIndex = -1;
+        } else {
+          state.currentWordIndex = -1;
+        }
+        updateHighlightUI();
+      }
+
+      function speakSingleText(text, rateOverride = null, onDone = null) {
+        if (!synth) return;
+        synth.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voice = getActiveVoice();
+        if (voice) utter.voice = voice;
+        utter.lang = 'sv-SE';
+        utter.rate = rateOverride || state.speechRate;
+        utter.pitch = 1.04; // Slightly warm, friendly pitch
+
+        utter.onend = () => {
+          if (onDone) onDone();
+        };
+        utter.onerror = () => {
+          if (onDone) onDone();
+        };
+        synth.speak(utter);
+      }
+
+      function handleSingleWordClick(sentenceIdx, token) {
+        // Stop continuous reading if active so child can focus on the tapped word
+        clearFallbackTimer();
+        if (synth) synth.cancel();
+        state.isPlaying = false;
+        state.waitingForEcho = false;
+        el.echoPromptBanner.classList.add('hidden');
+
+        state.currentSentenceIndex = sentenceIdx;
+        state.currentWordIndex = token.index;
+        updateHighlightUI();
+
+        // Check if there is a specific pronunciation hint for this word
+        const lowerClean = token.clean.toLowerCase();
+        if (WORD_HINTS[lowerClean]) {
+          el.tipTitle.textContent = `Ordtips: "${token.clean}"`;
+          el.tipText.textContent = WORD_HINTS[lowerClean];
+        }
+
+        // Pronounce the clicked word slightly slower for extra clarity
+        const wordRate = Math.max(0.48, state.speechRate - 0.08);
+        speakSingleText(token.clean || token.raw, wordRate, () => {
+          setTimeout(() => {
+            if (!state.isPlaying) {
+              state.currentWordIndex = -1;
+              updateHighlightUI();
+            }
+          }, 450);
+        });
+      }
+
+      function speakSentenceAt(sentenceIdx) {
+        const story = state.stories[state.currentStoryIndex];
+        if (sentenceIdx >= story.sentences.length) {
+          handleStoryCompleted();
+          return;
+        }
+
+        clearFallbackTimer();
+        if (synth) synth.cancel();
+
+        state.currentSentenceIndex = sentenceIdx;
+        state.currentWordIndex = 0;
+        state.isPlaying = true;
+        state.waitingForEcho = false;
+        state.boundaryFired = false;
+        el.echoPromptBanner.classList.add('hidden');
+        el.celebrationBanner.classList.add('hidden');
+        updateHighlightUI();
+
+        const sentence = story.sentences[sentenceIdx];
+        const tokens = tokenizeSentence(sentence);
+
+        // Scroll active sentence smoothly into view on mobile
+        const activeSentenceEl = el.storyContent.querySelector(`[data-sentence-index="${sentenceIdx}"]`);
+        if (activeSentenceEl) {
+          activeSentenceEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        if (!synth) {
+          // Visual-only fallback if SpeechSynthesis is unavailable
+          runFallbackWordStepper(tokens, () => onSentenceFinished(sentenceIdx));
+          return;
+        }
+
+        const utter = new SpeechSynthesisUtterance(sentence);
+        const voice = getActiveVoice();
+        if (voice) utter.voice = voice;
+        utter.lang = 'sv-SE';
+        utter.rate = state.speechRate;
+        utter.pitch = 1.03;
+
+        // Native word boundary tracking (works great in Chrome/Edge/Safari with local voices)
+        utter.onboundary = (event) => {
+          if (event.name === 'word' || typeof event.charIndex === 'number') {
+            state.boundaryFired = true;
+            clearFallbackTimer();
+            const charPos = event.charIndex;
+            const matched = tokens.find(t => charPos >= t.startChar && charPos <= t.endChar + 1)
+              || tokens.reduce((prev, curr) =>
+                Math.abs(curr.startChar - charPos) < Math.abs(prev.startChar - charPos) ? curr : prev
+              );
+            if (matched && matched.index !== state.currentWordIndex) {
+              state.currentWordIndex = matched.index;
+              updateHighlightUI();
+            }
+          }
+        };
+
+        // Start a gentle fallback timer in case the browser's Swedish voice doesn't emit onboundary events
+        let fallbackIdx = 0;
+        const estimatedMsPerWord = Math.round((440 / state.speechRate));
+        state.fallbackTimer = setInterval(() => {
+          if (state.boundaryFired || !state.isPlaying) {
+            clearFallbackTimer();
+            return;
+          }
+          fallbackIdx++;
+          if (fallbackIdx < tokens.length) {
+            state.currentWordIndex = fallbackIdx;
+            updateHighlightUI();
+          } else {
+            clearFallbackTimer();
+          }
+        }, estimatedMsPerWord);
+
+        utter.onend = () => {
+          clearFallbackTimer();
+          if (!state.isPlaying) return;
+          onSentenceFinished(sentenceIdx);
+        };
+
+        utter.onerror = () => {
+          clearFallbackTimer();
+          if (!state.isPlaying) return;
+          onSentenceFinished(sentenceIdx);
+        };
+
+        synth.speak(utter);
+      }
+
+      function runFallbackWordStepper(tokens, onComplete) {
+        let idx = 0;
+        const stepMs = Math.round(520 / state.speechRate);
+        state.fallbackTimer = setInterval(() => {
+          if (!state.isPlaying) {
+            clearFallbackTimer();
+            return;
+          }
+          idx++;
+          if (idx < tokens.length) {
+            state.currentWordIndex = idx;
+            updateHighlightUI();
+          } else {
+            clearFallbackTimer();
+            onComplete();
+          }
+        }, stepMs);
+      }
+
+      function onSentenceFinished(sentenceIdx) {
+        const story = state.stories[state.currentStoryIndex];
+        state.currentWordIndex = -1;
+
+        // If Echo Mode is active, pause after each sentence for the child to repeat aloud
+        if (state.echoMode) {
+          state.isPlaying = false;
+          state.waitingForEcho = true;
+          updateHighlightUI();
+          el.echoPromptBanner.classList.remove('hidden');
+          return;
+        }
+
+        // Otherwise advance to next sentence after a natural reading breath
+        const nextIdx = sentenceIdx + 1;
+        if (nextIdx < story.sentences.length) {
+          updateHighlightUI();
+          setTimeout(() => {
+            if (state.isPlaying) {
+              speakSentenceAt(nextIdx);
+            }
+          }, 420);
+        } else {
+          handleStoryCompleted();
+        }
+      }
+
+      function handleStoryCompleted() {
+        state.isPlaying = false;
+        state.waitingForEcho = false;
+        state.currentWordIndex = -1;
+        el.echoPromptBanner.classList.add('hidden');
+        updateHighlightUI();
+
+        // Award a reading star!
+        state.stars += 1;
+        el.starCount.textContent = state.stars;
+        try {
+          localStorage.setItem('laskompis_stars', String(state.stars));
+        } catch (e) {
+          // Ignore storage error
+        }
+
+        el.celebrationBanner.classList.remove('hidden');
+        el.celebrationBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      // =========================================================================
+      // 8. EVENT LISTENERS & USER INTERACTIONS
+      // =========================================================================
+      function selectStory(index) {
+        stopSpeech(true);
+        el.celebrationBanner.classList.add('hidden');
+        state.currentStoryIndex = index;
+        renderStoryTabs();
+        renderCurrentStory();
+      }
+
+      // Play / Pause button
+      el.btnPlayPause.addEventListener('click', () => {
+        if (state.isPlaying) {
+          stopSpeech(false);
+        } else if (state.waitingForEcho) {
+          // Advance to next sentence in Echo Mode
+          const story = state.stories[state.currentStoryIndex];
+          const nextIdx = state.currentSentenceIndex + 1;
+          if (nextIdx < story.sentences.length) {
+            speakSentenceAt(nextIdx);
+          } else {
+            handleStoryCompleted();
+          }
+        } else {
+          speakSentenceAt(state.currentSentenceIndex);
+        }
+      });
+
+      // Stop button
+      el.btnStop.addEventListener('click', () => {
+        el.celebrationBanner.classList.add('hidden');
+        stopSpeech(true);
+      });
+
+      // Previous Sentence
+      el.btnPrevSentence.addEventListener('click', () => {
+        const prevIdx = Math.max(0, state.currentSentenceIndex - 1);
+        const wasPlaying = state.isPlaying;
+        stopSpeech(false);
+        state.currentSentenceIndex = prevIdx;
+        updateHighlightUI();
+        if (wasPlaying || state.echoMode) {
+          speakSentenceAt(prevIdx);
+        }
+      });
+
+      // Next Sentence
+      el.btnNextSentence.addEventListener('click', () => {
+        const story = state.stories[state.currentStoryIndex];
+        const nextIdx = state.currentSentenceIndex + 1;
+        if (nextIdx >= story.sentences.length) {
+          handleStoryCompleted();
+          return;
+        }
+        const wasPlaying = state.isPlaying;
+        stopSpeech(false);
+        state.currentSentenceIndex = nextIdx;
+        updateHighlightUI();
+        if (wasPlaying || state.echoMode) {
+          speakSentenceAt(nextIdx);
+        }
+      });
+
+      // Echo Mode Toggle
+      el.btnEchoMode.addEventListener('click', () => {
+        state.echoMode = !state.echoMode;
+        el.btnEchoMode.setAttribute('aria-pressed', String(state.echoMode));
+        if (state.echoMode) {
+          el.btnEchoMode.classList.remove('border-slate-200', 'bg-slate-50', 'text-slate-700');
+          el.btnEchoMode.classList.add('border-amber-400', 'bg-amber-100', 'text-amber-950');
+          el.echoStatusText.textContent = 'På — en mening i taget';
+        } else {
+          el.btnEchoMode.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-700');
+          el.btnEchoMode.classList.remove('border-amber-400', 'bg-amber-100', 'text-amber-950');
+          el.echoStatusText.textContent = 'Av — läser hela';
+          el.echoPromptBanner.classList.add('hidden');
+          state.waitingForEcho = false;
+        }
+      });
+
+      // Echo Prompt Actions
+      el.btnEchoRepeat.addEventListener('click', () => {
+        speakSentenceAt(state.currentSentenceIndex);
+      });
+
+      el.btnEchoContinue.addEventListener('click', () => {
+        const story = state.stories[state.currentStoryIndex];
+        const nextIdx = state.currentSentenceIndex + 1;
+        if (nextIdx < story.sentences.length) {
+          speakSentenceAt(nextIdx);
+        } else {
+          handleStoryCompleted();
+        }
+      });
+
+      // Speed Preset Buttons
+      el.speedBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rate = parseFloat(btn.dataset.rate);
+          state.speechRate = rate;
+
+          el.speedBtns.forEach(b => {
+            b.classList.remove('active', 'bg-white', 'text-emerald-800', 'shadow-sm');
+            b.classList.add('text-slate-600');
+          });
+          btn.classList.add('active', 'bg-white', 'text-emerald-800', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+
+          const labelMap = {
+            0.52: 'Ljudning (0.52x)',
+            0.72: 'Lugn (0.72x)',
+            0.95: 'Vanlig (0.95x)'
+          };
+          el.speedBadge.textContent = labelMap[rate] || `${rate}x`;
+
+          // Restart current sentence smoothly if currently speaking
+          if (state.isPlaying) {
+            speakSentenceAt(state.currentSentenceIndex);
+          }
+        });
+      });
+
+      // Sound-out Helper Toggle
+      el.btnSoundHelper.addEventListener('click', () => {
+        state.soundHelper = !state.soundHelper;
+        el.btnSoundHelper.setAttribute('aria-pressed', String(state.soundHelper));
+        if (state.soundHelper) {
+          el.btnSoundHelper.classList.remove('border-slate-200', 'bg-slate-50', 'text-slate-700');
+          el.btnSoundHelper.classList.add('border-sky-400', 'bg-sky-100', 'text-sky-950');
+          el.tipTitle.textContent = 'Ljudningsstöd aktivt:';
+          el.tipText.textContent = 'Prickar (·) delar upp längre ord i stavelser. Orange streck visar dubbel-ljud (sk, sj, tj, ng, ck) och blå prickar visar å, ä, ö.';
+        } else {
+          el.btnSoundHelper.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-700');
+          el.btnSoundHelper.classList.remove('border-sky-400', 'bg-sky-100', 'text-sky-950');
+          const story = state.stories[state.currentStoryIndex];
+          el.tipTitle.textContent = `Uttalstips för "${story.title}":`;
+          el.tipText.textContent = story.tip;
+        }
+        renderCurrentStory();
+      });
+
+      // Font Size Controls
+      el.btnFontSmaller.addEventListener('click', () => {
+        state.fontSizeLevel = Math.max(0, state.fontSizeLevel - 1);
+        updateFontSizeUI();
+      });
+
+      el.btnFontLarger.addEventListener('click', () => {
+        state.fontSizeLevel = Math.min(2, state.fontSizeLevel + 1);
+        updateFontSizeUI();
+      });
+
+      // Voice Selector Change
+      el.voiceSelect.addEventListener('change', (e) => {
+        state.selectedVoiceURI = e.target.value;
+        if (state.isPlaying) {
+          speakSentenceAt(state.currentSentenceIndex);
+        }
+      });
+
+      // Read Story Title
+      el.btnReadTitle.addEventListener('click', () => {
+        stopSpeech(false);
+        const story = state.stories[state.currentStoryIndex];
+        speakSingleText(story.title, Math.max(0.55, state.speechRate));
+      });
+
+      // Print Story Button
+      el.btnPrint.addEventListener('click', () => {
+        stopSpeech(false);
+        window.print();
+      });
+
+      // Celebration Banner Buttons
+      el.btnReadAgain.addEventListener('click', () => {
+        el.celebrationBanner.classList.add('hidden');
+        speakSentenceAt(0);
+      });
+
+      el.btnNextStory.addEventListener('click', () => {
+        const nextStoryIdx = (state.currentStoryIndex + 1) % state.stories.length;
+        selectStory(nextStoryIdx);
+      });
+
+      // Custom Story Modal Handlers
+      function openCustomModal() {
+        stopSpeech(false);
+        el.customModal.classList.remove('hidden');
+        el.customTitleInput.focus();
+      }
+
+      function closeCustomModal() {
+        el.customModal.classList.add('hidden');
+      }
+
+      el.btnOpenCustomModal.addEventListener('click', openCustomModal);
+      el.btnCloseCustomModal.addEventListener('click', closeCustomModal);
+      el.btnCancelCustom.addEventListener('click', closeCustomModal);
+
+      el.customModal.addEventListener('click', (e) => {
+        if (e.target === el.customModal) closeCustomModal();
+      });
+
+      el.customStoryForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = el.customTitleInput.value.trim();
+        const rawBody = el.customBodyInput.value.trim();
+        if (!title || !rawBody) return;
+
+        // Split input into clean sentences by line breaks or sentence-ending punctuation
+        const lines = rawBody
+          .split(/\n+/)
+          .flatMap(line => line.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [])
+          .map(s => s.trim())
+          .filter(Boolean);
+
+        if (!lines.length) return;
+
+        const newStory = {
+          id: 'custom-' + Date.now(),
+          emoji: '📝',
+          title: title,
+          focus: 'Egen text — Klicka på orden för att lyssna',
+          tip: 'Peka under varje ord och ljuda lugnt. Klicka på svåra ord för att höra dem igen.',
+          sentences: lines,
+          questions: [
+            'Vad handlade texten om?',
+            'Vilket ord var roligast eller svårast att läsa?'
+          ]
+        };
+
+        state.stories.push(newStory);
+        el.customStoryForm.reset();
+        closeCustomModal();
+        selectStory(state.stories.length - 1);
+      });
+
+      // =========================================================================
+      // 9. INITIALIZE APP
+      // =========================================================================
+      renderStoryTabs();
+      renderCurrentStory();
+    })();
+  </script>
+</body>
+</html>
